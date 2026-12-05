@@ -8,9 +8,9 @@ const { registerValidator } = require('../utils/validators');
 const { createToken, maxAge, JWT_SECRET, requireAuth } = require('../utils/authMiddleware');
 const { getPushConfig, sendPushToUser } = require('../utils/pushNotifications');
 
-const FROM_EMAIL = process.env.FROM_EMAIL || process.env.BIRD_FROM_EMAIL || 'support@digital-figtop.com';
+const FROM_EMAIL = process.env.FROM_EMAIL || process.env.BIRD_FROM_EMAIL || 'support@digital-grownt.com';
 const BRAND_WEBSITE_URL = String(process.env.BRAND_WEBSITE_URL || process.env.FRONTEND_URL || '').trim().replace(/\/$/, '');
-const BRAND_LOGO_URL = process.env.BRAND_LOGO_URL || `${String(process.env.FRONTEND_URL || '').replace(/\/$/, '')}/storage/app/public/photos/logo.svg`;
+const BRAND_LOGO_URL = process.env.BRAND_LOGO_URL || `${String(process.env.FRONTEND_URL || '').replace(/\/$/, '')}/storage/app/public/photos/DjH2X9jdLXAgNMV4LJyhCMJ34SrNFTDSlxA6Qk7I.png`;
 const ACCOUNT_TYPES = new Set(['Binary Option Trading', 'Forex Trading', 'Stock Trading', 'CryptoCurrency Investment', 'NFT Trading']);
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
@@ -104,10 +104,10 @@ function welcomeEmailHtml({ name }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Welcome to Digital Figtop</title>
+  <title>Welcome to Digital-grownt</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f5f7f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;">Welcome to Digital Figtop!</div>
+  <div style="display:none;max-height:0;overflow:hidden;">Welcome to Digital-grownt!</div>
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f5f7f9;">
     <tr>
       <td align="center" style="padding:24px 0;">
@@ -115,7 +115,7 @@ function welcomeEmailHtml({ name }) {
           <tr>
             <td align="center" style="background-color:#059669;padding:24px 32px;">
               <a href="${escapeHtml(BRAND_WEBSITE_URL)}" style="text-decoration:none;">
-                <img src="${escapeHtml(BRAND_LOGO_URL)}" alt="Digital Figtop" height="48" style="display:block;max-height:48px;width:auto;border:0;margin:0 auto;">
+                <img src="${escapeHtml(BRAND_LOGO_URL)}" alt="Digital-grownt" height="48" style="display:block;max-height:48px;width:auto;border:0;margin:0 auto;">
               </a>
             </td>
           </tr>
@@ -123,7 +123,7 @@ function welcomeEmailHtml({ name }) {
             <td style="background-color:#ffffff;padding:32px 40px;">
               <h2 style="margin:0 0 16px;font-size:20px;font-weight:700;color:#111827;">Welcome, ${safeName}!</h2>
               <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
-                We are thrilled to have you join the <strong>Digital Figtop</strong> community!
+                We are thrilled to have you join the <strong>Digital-grownt</strong> community!
                 This is just the beginning of an exciting financial journey. Our platform offers
                 powerful tools to help you grow and manage your investments seamlessly.
               </p>
@@ -205,11 +205,11 @@ function welcomeEmailHtml({ name }) {
               </table>
 
               <p style="margin:0;font-size:15px;line-height:1.6;color:#374151;">
-                At <strong>Digital Figtop</strong>, we prioritize <strong>simplicity, security, and profitability</strong>.
+                At <strong>Digital-grownt</strong>, we prioritize <strong>simplicity, security, and profitability</strong>.
                 No hassle, no stress — just seamless financial growth.
               </p>
               <p style="margin:28px 0 0;font-size:15px;line-height:1.6;color:#374151;">
-                Best regards,<br><strong>Digital Figtop Team</strong>
+                Best regards,<br><strong>Digital-grownt Team</strong>
               </p>
             </td>
           </tr>
@@ -221,7 +221,7 @@ function welcomeEmailHtml({ name }) {
               <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#9ca3af;">
                 <a href="mailto:${escapeHtml(FROM_EMAIL)}" style="color:#059669;text-decoration:none;">${escapeHtml(FROM_EMAIL)}</a>
               </p>
-              <p style="margin:0;font-size:12px;line-height:1.5;color:#6b7280;">© ${year} Digital Figtop. All rights reserved.</p>
+              <p style="margin:0;font-size:12px;line-height:1.5;color:#6b7280;">© ${year} Digital-grownt. All rights reserved.</p>
             </td>
           </tr>
         </table>
@@ -234,7 +234,7 @@ function welcomeEmailHtml({ name }) {
 
 function resetEmailHtml({ name, resetUrl }) {
   return '<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#f4f4f5;padding:32px 12px;">' +
-    '<table width="100%" style="max-width:480px;margin:auto;background:#fff;border-radius:8px;overflow:hidden;"><tr><td style="background:#0b6b4f;padding:24px;text-align:center;color:#fff;font-size:20px;font-weight:700;">Digital Figtop</td></tr>' +
+    '<table width="100%" style="max-width:480px;margin:auto;background:#fff;border-radius:8px;overflow:hidden;"><tr><td style="background:#0b6b4f;padding:24px;text-align:center;color:#fff;font-size:20px;font-weight:700;">Digital-grownt</td></tr>' +
     '<tr><td style="padding:28px 24px;"><h1 style="font-size:18px;color:#111;">Reset your password</h1><p style="font-size:14px;color:#444;line-height:1.6;">Hi ' + escapeHtml(name || 'there') + ', we received a request to reset your password. This link expires in 1 hour.</p>' +
     '<p style="text-align:center;margin:24px 0;"><a href="' + escapeHtml(resetUrl) + '" style="display:inline-block;background:#0052FF;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:700;">Reset Password</a></p>' +
     '<p style="font-size:12px;color:#888;">If you did not request this, you can ignore this email.</p></td></tr></table></body></html>';
@@ -329,7 +329,7 @@ router.post('/register', registerValidator, async (req, res, next) => {
       balance: 0, account_bal: 0, status: 'active', verificationStatus: 'not_verified', account_verify: 'Not Verified'
     });
     try {
-      await sendMail(user.email, 'Welcome to Digital Figtop', welcomeEmailHtml({ name: user.name }));
+      await sendMail(user.email, 'Welcome to Digital-grownt', welcomeEmailHtml({ name: user.name }));
     } catch (mailError) {
       console.error('Welcome email error:', mailError.message);
     }
@@ -340,10 +340,32 @@ router.post('/register', registerValidator, async (req, res, next) => {
   }
 });
 
-router.get('/logout', (req, res) => {
-  res.clearCookie('jwt', clearCookieOptions());
+function performLogout(req, res) {
+  try {
+    res.clearCookie('jwt', clearCookieOptions());
+  } catch (_) {}
+  // Also try common alternate clear options so cross-site cookies are dropped
+  try {
+    const sameSite = process.env.COOKIE_SAMESITE || (process.env.NODE_ENV === 'production' ? 'none' : 'lax');
+    const secureEnv = process.env.COOKIE_SECURE;
+    const secure = secureEnv != null
+      ? String(secureEnv).toLowerCase() === 'true'
+      : (sameSite === 'none' || process.env.NODE_ENV === 'production');
+    res.clearCookie('jwt', { httpOnly: true, path: '/', sameSite, secure });
+    res.clearCookie('jwt', { path: '/' });
+  } catch (_) {}
+  try {
+    if (req.session) {
+      req.session.destroy(() => {});
+    }
+  } catch (_) {}
+  try {
+    res.clearCookie('connect.sid', { path: '/' });
+  } catch (_) {}
   return res.json({ success: true, message: 'Logged out' });
-});
+}
+router.get('/logout', performLogout);
+router.post('/logout', performLogout);
 
 router.get('/me', requireAuth, (req, res) => res.json(safeUser(req.user)));
 
@@ -363,7 +385,7 @@ router.post('/forgot-password', async (req, res, next) => {
       if (!isEmailConfigured()) {
         return res.status(503).json({ success: false, message: 'Email delivery is not configured. Set BIRD_API_KEY and FROM_EMAIL.' });
       }
-      await sendMail(user.email, 'Reset your Digital Figtop password', resetEmailHtml({ name: user.name, resetUrl }));
+      await sendMail(user.email, 'Reset your Digital-grownt password', resetEmailHtml({ name: user.name, resetUrl }));
     } catch (mailError) {
       user.resetPasswordToken = undefined;
       user.resetPasswordExpires = undefined;
@@ -442,7 +464,7 @@ router.delete('/push-subscribe', requireAuth, async (req, res, next) => {
 
 router.post('/push-test', requireAuth, async (req, res, next) => {
   try {
-    const result = await sendPushToUser(req.user, { title: req.body && req.body.title, body: req.body && req.body.body, url: req.body && req.body.url, tag: 'digital-figtop-test' });
+    const result = await sendPushToUser(req.user, { title: req.body && req.body.title, body: req.body && req.body.body, url: req.body && req.body.url, tag: 'digital-grownt-test' });
     return res.json({ success: true, message: result.sent ? 'Test notification sent' : 'No active browser subscription found', ...result });
   } catch (error) {
     if (error.code === 'PUSH_NOT_CONFIGURED') return res.status(503).json({ success: false, message: error.message });

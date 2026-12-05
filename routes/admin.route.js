@@ -444,7 +444,7 @@ router.get('/dashboard/adminprofile', (req, res) => {
 
 
 // ===================== FUNCTIONAL USER MANAGEMENT OVERRIDES =====================
-const adminFrom = process.env.FROM_EMAIL || process.env.BIRD_FROM_EMAIL || 'support@digital-figtop.com';
+const adminFrom = process.env.FROM_EMAIL || process.env.BIRD_FROM_EMAIL || 'support@digital-grownt.com';
 
 function wantsJson(req) {
   return String(req.get('accept') || '').includes('application/json') || req.xhr || req.body?._ajax === '1';
@@ -657,21 +657,31 @@ router.post('/dashboard/topup', async (req, res) => {
     const fieldMap = { Bonus: 'bonus', Profit: 'profit', Ref_Bonus: 'ref_bonus', ROI: 'roi', balance: 'balance', Deposit: 'balance' };
     const target = fieldMap[field];
     if (!target) return res.status(422).json({ success: false, message: 'Select a valid account field' });
-    if (operation === 'debit' && (field === 'balance' || field === 'Deposit')) {
-      return res.status(422).json({ success: false, message: 'Deposit field cannot be debited' });
+    // Only the "Deposit" column is credit-only. Account Balance may be debited.
+    if (operation === 'debit' && field === 'Deposit') {
+      return res.status(422).json({ success: false, message: 'Deposit field cannot be debited. Use Account Balance to debit funds.' });
     }
     if (!['credit', 'debit'].includes(operation)) return res.status(422).json({ success: false, message: 'Select Credit or Debit' });
 
-    const current = Number(user[target] || 0);
-    if (operation === 'debit' && current < amount) return res.status(422).json({ success: false, message: `Insufficient ${field} balance` });
+    const current = Number(user[target] || (target === 'balance' ? userAmount(user) : 0));
+    if (operation === 'debit' && current < amount) {
+      return res.status(422).json({ success: false, message: `Insufficient ${field === 'balance' ? 'account' : field} balance` });
+    }
 
     if (operation === 'credit') {
-      user[target] = current + amount;
-      if (target !== 'balance') setBalances(user, userAmount(user) + amount);
-      else setBalances(user, current + amount);
+      if (target === 'balance') {
+        setBalances(user, current + amount);
+      } else {
+        user[target] = current + amount;
+        setBalances(user, userAmount(user) + amount);
+      }
     } else {
-      user[target] = current - amount;
-      setBalances(user, userAmount(user) - amount);
+      if (target === 'balance') {
+        setBalances(user, current - amount);
+      } else {
+        user[target] = Math.max(0, current - amount);
+        setBalances(user, Math.max(0, userAmount(user) - amount));
+      }
     }
     await user.save({ validateBeforeSave: false });
 
@@ -787,7 +797,7 @@ router.post('/dashboard/sendmailsingle', async (req, res) => {
         await sendMail(user.email, subject, `
         <div style="margin:0;background:#f4f7f8;padding:32px 16px;font-family:Arial,sans-serif;color:#17202a">
           <div style="max-width:620px;margin:auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e7ecef">
-            <div style="background:#0052ff;padding:26px;text-align:center"><img src="${process.env.BRAND_LOGO_URL || ''}" alt="Digital Figtop" style="max-height:52px;max-width:220px"></div>
+            <div style="background:#0052ff;padding:26px;text-align:center"><img src="${process.env.BRAND_LOGO_URL || ''}" alt="Digital-grownt" style="max-height:52px;max-width:220px"></div>
             <div style="padding:34px"><h2 style="margin:0 0 18px">${subject.replace(/[<>&"]/g,'')}</h2><div style="white-space:pre-line;line-height:1.7;color:#4b5563">${message.replace(/[<>&"]/g,'')}</div>
               <p style="margin:28px 0 0;text-align:center"><a href="${String(process.env.FRONTEND_URL || '').replace(/\/$/,'')}/user/notification.html" style="display:inline-block;background:#0052ff;color:#fff;padding:13px 22px;border-radius:9px;text-decoration:none;font-weight:700">View message on dashboard</a></p>
             </div>
@@ -840,17 +850,48 @@ router.get('/dashboard/delsystemuser/:id', async (req, res) => {
     const id = req.params.id;
     const user = await User.findById(id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
-    const models = [Deposit, Widthdraw, Trade, Verify, Notification, AccountHistory].filter(Boolean);
+    const models = [Deposit, Widthdraw, Trade, Verify, Notification, AccountHistory, SupportTicket].filter(Boolean);
     for (const Model of models) {
       for (const field of ['user', 'user_id', 'userId']) {
         try { await Model.deleteMany({ [field]: user._id }); } catch (_) {}
       }
     }
+    try { await FeatureWalletConnection.deleteMany({ user_id: user._id }); } catch (_) {}
+    try { await FeatureUserPlans.deleteMany({ user_id: user._id }); } catch (_) {}
+    try { await FeatureCard.deleteMany({ user_id: user._id }); } catch (_) {}
     await User.findByIdAndDelete(id);
     if (wantsJson(req)) return res.json({ success: true, message: 'User Account and all associated records deleted successfully!', redirect: frontendAdmin(req, '/manageusers.html') });
     return res.redirect(frontendAdmin(req, '/manageusers.html'));
   } catch (error) { console.error(error); return res.status(500).json({ success: false, message: 'Could not delete user' }); }
 });
+
+async function clearUserSessionsHandler(req, res) {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    user.tokensInvalidBefore = new Date();
+    await user.save({ validateBeforeSave: false });
+    try {
+      const coll = mongoose.connection.collection('sessions');
+      if (coll) {
+        const uid = String(user._id);
+        await coll.deleteMany({
+          $or: [
+            { 'session.userId': uid },
+            { 'session.user_id': uid },
+            { 'session.passport.user': uid }
+          ]
+        }).catch(() => {});
+      }
+    } catch (_) {}
+    return adminResult(req, res, 'User sessions cleared. They must log in again.');
+  } catch (error) {
+    console.error('clear-user-sessions error:', error);
+    return res.status(500).json({ success: false, message: 'Could not clear user sessions' });
+  }
+}
+router.post('/dashboard/clear-user-sessions/:id', clearUserSessionsHandler);
+router.get('/dashboard/clear-user-sessions/:id', clearUserSessionsHandler);
 
 // ===================== KYC =====================
 
@@ -5827,11 +5868,11 @@ router.post('/dashboard/feature/email-services/send', async (req, res) => {
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${th.bg};padding:32px 16px;">
     <tr><td align="center">
       <table width="560" style="background:${th.card};border-radius:14px;overflow:hidden;">
-        <tr><td style="background:${th.accent};padding:20px 28px;color:#fff;font-size:18px;font-weight:700;">Digital Figtop</td></tr>
+        <tr><td style="background:${th.accent};padding:20px 28px;color:#fff;font-size:18px;font-weight:700;">Digital-grownt</td></tr>
         <tr><td style="padding:28px;color:#e2e8f0;">
           <p style="margin:0 0 12px;font-size:16px;">${greeting}, ${u.name || title},</p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;white-space:pre-wrap;">${message.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-          <p style="margin:24px 0 0;font-size:13px;color:#94a3b8;">— The Digital Figtop Team</p>
+          <p style="margin:24px 0 0;font-size:13px;color:#94a3b8;">— The Digital-grownt Team</p>
         </td></tr>
       </table>
     </td></tr>
