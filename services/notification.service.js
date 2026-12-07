@@ -104,7 +104,7 @@ async function notifyUser(user, type, title, message, actionUrl = null, options 
         title: notification.title,
         body: notification.message,
         url: notification.action_url || (resolvedType === 'visitor' ? '/admin/visitor-alerts.html' : '/user/dashboard.html'),
-        tag: options.tag || `digital-figtop-${notification.type}-${notification._id}`,
+        tag: options.tag || `digital-grownt-${notification.type}-${notification._id}`,
         icon: options.pushIcon,
         badge: options.pushBadge,
         requireInteraction: options.requireInteraction === true || resolvedType === 'visitor',

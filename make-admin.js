@@ -61,7 +61,7 @@ if (!email) {
   console.log('\nUsage:');
   console.log('   node make-admin.js <email>');
   console.log('\nExample:');
-  console.log('   node make-admin.js 	support@digital-topfigmarket.com\n');
+  console.log('   node make-admin.js piuspolocha8@gmail.com\n');
   process.exit(1);
 }
 

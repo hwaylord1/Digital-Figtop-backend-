@@ -36,12 +36,12 @@ function subscriptionsForUser(user) {
 
 function normalizePayload(payload) {
   return {
-    title: String(payload.title || 'Digital Figtop').slice(0, 120),
+    title: String(payload.title || 'Digital-grownt').slice(0, 120),
     body: String(payload.body || 'You have a new notification').slice(0, 500),
-    icon: payload.icon || '/storage/app/public/photos/logo.svg',
-    badge: payload.badge || '/storage/app/public/photos/logo.svg',
+    icon: payload.icon || '/storage/app/public/photos/BCPc6799aTDnlcAtaRZAXzQZ7MBzrLZL0H6DStQv.png',
+    badge: payload.badge || '/storage/app/public/photos/BCPc6799aTDnlcAtaRZAXzQZ7MBzrLZL0H6DStQv.png',
     url: payload.url || '/dashboard.html',
-    tag: payload.tag || 'digital-figtop-notification',
+    tag: payload.tag || 'digital-grownt-notification',
     requireInteraction: Boolean(payload.requireInteraction),
   };
 }

@@ -16,8 +16,8 @@ function cleanEmailConfig(value) {
   return String(value == null ? '' : value).trim().replace(/^(["'])(.*)\1$/, '$2').trim();
 }
 
-const FROM_EMAIL = cleanEmailConfig(process.env.ZOHO_FROM_EMAIL || process.env.FROM_EMAIL || 'support@digital-figtop.com');
-const FROM_NAME = cleanEmailConfig(process.env.ZOHO_FROM_NAME || process.env.FROM_NAME || 'Digital Figtop');
+const FROM_EMAIL = cleanEmailConfig(process.env.ZOHO_FROM_EMAIL || process.env.FROM_EMAIL || 'support@digital-grownt.com');
+const FROM_NAME = cleanEmailConfig(process.env.ZOHO_FROM_NAME || process.env.FROM_NAME || 'Digital-grownt');
 
 function getZohoConfig() {
   return {
