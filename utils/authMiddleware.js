@@ -1,14 +1,11 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/user.model');
-const { roles } = require('./constants');
 
-const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'development-only-jwt-secret-change-me');
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET must be set in production');
-}
+// Project-2 style secret
+const JWT_SECRET = process.env.JWT_SECRET || 'piuscandothis';
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || '').toLowerCase().trim();
 
-// Auth is JWT-only (not express-session for login/register).
-const maxAge = 14 * 24 * 60 * 60;
+const maxAge = 3 * 24 * 60 * 60;
 const maxAgeRemember = 30 * 24 * 60 * 60;
 
 function createToken(id, options = {}) {
@@ -18,7 +15,6 @@ function createToken(id, options = {}) {
 }
 
 function getTokenFromReq(req) {
-  // Cookie first so admin "login as user" (sets jwt cookie) overrides a stale Bearer token.
   const cookieToken = req.cookies && req.cookies.jwt;
   if (cookieToken) return cookieToken;
   const header = req.headers.authorization || req.headers.Authorization || '';
@@ -27,6 +23,14 @@ function getTokenFromReq(req) {
     if (t) return t;
   }
   return null;
+}
+
+function userIsAdmin(user) {
+  if (!user) return false;
+  if (user.isAdmin === true) return true;
+  if (String(user.role || '').toUpperCase() === 'ADMIN') return true;
+  if (ADMIN_EMAIL && String(user.email || '').toLowerCase().trim() === ADMIN_EMAIL) return true;
+  return false;
 }
 
 async function findUserFromToken(token) {
@@ -65,9 +69,18 @@ async function requireAuth(req, res, next) {
   }
 }
 
+/**
+ * Admin access without a multi-role system:
+ * - isAdmin flag on the user, OR
+ * - primary ADMIN_EMAIL from env
+ * No bounce for valid sessions.
+ */
 function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== roles.admin) {
+  if (!req.user) {
     return res.status(403).json({ error: 'Not authorized', success: false, message: 'Not authorized' });
+  }
+  if (!userIsAdmin(req.user)) {
+    return res.status(403).json({ error: 'Not authorized', success: false, message: 'Admin access required' });
   }
   return next();
 }
@@ -88,4 +101,15 @@ async function checkUser(req, res, next) {
   return next();
 }
 
-module.exports = { requireAuth, requireAdmin, checkUser, createToken, maxAge, maxAgeRemember, JWT_SECRET, getTokenFromReq };
+module.exports = {
+  requireAuth,
+  requireAdmin,
+  checkUser,
+  createToken,
+  maxAge,
+  maxAgeRemember,
+  JWT_SECRET,
+  getTokenFromReq,
+  userIsAdmin,
+  ADMIN_EMAIL,
+};
